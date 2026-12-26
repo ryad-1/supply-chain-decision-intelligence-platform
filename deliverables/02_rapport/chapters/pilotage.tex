@@ -1,0 +1,21 @@
+\ch{06}{Quand les tableaux sont-ils à jour ?}{Orchestration, supervision et gouvernance}
+Airflow \cite{r6} pilote le DAG manuel \textit{supply\_chain\_decision\_intelligence}. Après contrôle des services, les branches batch et flux alimentent la réconciliation. Les cubes précèdent l’entraînement et les analyses vendeurs et géographiques. Les recommandations puis les contrôles de cohérence conditionnent la publication.
+\fig[.85]{dag}{Airflow, historique du DAG principal. Les deux exécutions affichées sont réussies.}
+Le 26 décembre, les 23 tâches de l’exécution de validation ont réussi. La figure~\ref{dag} présente les groupes repliés. Le cycle a duré environ 35 minutes avec une interruption de heartbeat de 720 secondes et reprise automatique. Cette durée inclut l’incident.
+\sub{Deux cadences complémentaires}
+Toutes les quinze minutes, \textit{supply\_chain\_speed} vérifie la disponibilité du traitement batch, intègre le flux, réconcilie, détecte les pics et actualise les décisions sans réentraîner. Le relevé de supervision \textit{sc\_observability} est prévu toutes les dix minutes. Les files d’attente et le calcul s’ajoutent au délai.
+
+Le verrou Spark sérialise les soumissions. Avant une reconstruction complète, il faut suspendre le DAG rapide et attendre la fin d’un cycle actif. Une interruption impose de vérifier la dernière version Delta et le dernier rapport qualité avant de relancer la tâche.
+\focus{La date d’affichage d’un tableau, la date de publication SQL et la date de l’achat mesurent trois choses différentes. Pour décider, le lecteur doit connaître les trois.}
+
+\page{06\quad GOUVERNANCE}{Suivre la donnée et limiter les accès}
+Le dictionnaire métier précise les unités et définitions. Le catalogue physique décrit les colonnes et tables. La figure~\ref{data_lineage} permet de remonter du tableau au fait puis à la provenance. Le fichier de configuration des vues complète le catalogue pour les ajouts récents.
+\fig{data_lineage}{Traçabilité des commandes, événements et agrégats servis aux lecteurs.}
+\sub{Surveillance et gestion des incidents}
+Huit tableaux Superset \cite{r12} couvrent le métier et les expérimentations. Sept tableaux Grafana \cite{r13} suivent les opérations, la qualité, le flux, les anomalies, les modèles, les ressources et les DAG. Cinq alertes locales surveillent notamment une publication vieille de plus de 45 minutes et les échecs GX ou MLflow. Aucun canal externe n’est configuré.
+
+\sub{Mesures présentes sur le poste}
+Les comptes de lecture Superset et Grafana sont distincts. Les secrets restent dans un fichier local exclu de Git. Les volumes et les checkpoints persistent entre redémarrages. Kafka conserve les messages selon une politique de 168 heures. Les indicateurs agrégés limitent l’exposition des textes d’avis. Les identifiants pseudonymes, dates et préfixes postaux restent recoupables.
+\sub{Mesures à prévoir avant une exploitation réelle}
+Le compte technique PostgreSQL dispose de droits élevés. L’accès d’Airflow au socket Docker, Kafka en clair et MLflow sans authentification restreignent le cadre acceptable à un environnement isolé. Nous proposons une séparation des droits de migration, un coffre de secrets et un réseau chiffré.
+\focus{\textbf{Périmètre RGPD.} Documenter les finalités et les durées par couche, limiter les accès au brut et tester la suppression jusque dans les versions Delta et sauvegardes. La démonstration ne permet pas de conclure à une conformité réglementaire.}

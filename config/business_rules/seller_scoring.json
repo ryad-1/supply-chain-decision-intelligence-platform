@@ -1,0 +1,19 @@
+{
+  "weights": {
+    "on_time": 0.40,
+    "delivery": 0.20,
+    "satisfaction": 0.20,
+    "preparation": 0.20
+  },
+  "minimum_orders": 10,
+  "minimum_evaluable_deliveries": 5,
+  "minimum_reviews": 5,
+  "minimum_preparation_observations": 5,
+  "preparation_target_days": 2,
+  "preparation_max_days": 10,
+  "thresholds": {
+    "excellent": 85,
+    "good": 70,
+    "average": 50
+  }
+}

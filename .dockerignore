@@ -1,4 +1,6 @@
 .git
+.build/
+deliverables/
 .gitignore
 data/
 models/

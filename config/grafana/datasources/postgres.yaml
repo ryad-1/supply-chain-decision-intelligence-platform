@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: Supply Chain
+    uid: scpg
+    type: postgres
+    access: proxy
+    url: postgres:5432
+    user: sc_monitor
+    editable: false
+    secureJsonData:
+      password: $SC_READER_PASSWORD
+    jsonData:
+      database: $SC_DATABASE
+      sslmode: disable
+      postgresVersion: 1600
+      maxOpenConns: 4
+      maxIdleConns: 2

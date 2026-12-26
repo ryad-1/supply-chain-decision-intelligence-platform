@@ -1,0 +1,772 @@
+{
+  "uid": "sc-live",
+  "title": "Supply Chain \u2014 Business Operations Live",
+  "schemaVersion": 39,
+  "timezone": "utc",
+  "style": "dark",
+  "description": "Olist \u2022 Traitement p\u00e9riodique 15 min. T\u00e9l\u00e9m\u00e9trie 10 min. Horodatages UTC. Les compteurs sont cumulatifs.",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "links": [
+    {
+      "type": "link",
+      "title": "Flux",
+      "url": "/d/sc-stream/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Qualit\u00e9",
+      "url": "/d/sc-health/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Anomalies",
+      "url": "/d/sc-anomaly/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Pipeline",
+      "url": "/d/sc-pipeline/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "MLOps",
+      "url": "/d/sc-mlops/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Infrastructure",
+      "url": "/d/sc-infra/supply-chain",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Cr\u00e9\u00e9es",
+      "type": "stat",
+      "description": "Cr\u00e9\u00e9es \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) filter(where event_type='ORDER_CREATED') FROM monitoring.sc_events",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Approuv\u00e9es",
+      "type": "stat",
+      "description": "Approuv\u00e9es \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) filter(where event_type='ORDER_APPROVED') FROM monitoring.sc_events",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#35CE9A"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Exp\u00e9di\u00e9es",
+      "type": "stat",
+      "description": "Exp\u00e9di\u00e9es \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) filter(where event_type='ORDER_SHIPPED') FROM monitoring.sc_events",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "Livr\u00e9es",
+      "type": "stat",
+      "description": "Livr\u00e9es \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) filter(where event_type='ORDER_DELIVERED') FROM monitoring.sc_events",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#35CE9A"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Derni\u00e8re publication \u00b7 UTC",
+      "type": "stat",
+      "description": "Derni\u00e8re publication \u00b7 UTC \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch FROM (SELECT max(_published_at) FROM monitoring.stream_metrics))*1000 AS utc",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Fra\u00eecheur \u00b7 cycle de 15 min",
+      "type": "stat",
+      "description": "Fra\u00eecheur \u00b7 cycle de 15 min \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch from now()-max(_published_at))/60 FROM monitoring.stream_metrics",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Dernier cycle rapide",
+      "type": "stat",
+      "description": "Dernier cycle rapide \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT CASE state WHEN 'success' THEN 1 WHEN 'running' THEN 2 ELSE 0 END AS etat FROM monitoring.sc_dags WHERE dag_id='supply_chain_speed' ORDER BY start_date DESC LIMIT 1",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0,
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Succ\u00e8s",
+                  "color": "#35CE9A"
+                },
+                "2": {
+                  "text": "En cours",
+                  "color": "#37C6EF"
+                },
+                "0": {
+                  "text": "\u00c0 v\u00e9rifier",
+                  "color": "#FFA454"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Collecte technique \u00b7 10 min",
+      "type": "stat",
+      "description": "Collecte technique \u00b7 10 min \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch FROM (SELECT max(sampled) FROM monitoring.sc_resources))*1000 AS utc",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "D\u00e9bit valid\u00e9 \u00b7 \u00e9v\u00e9nements/min par type",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT received_at AS time,event_type AS metric,events FROM monitoring.event_flow ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 0,
+            "showPoints": "always",
+            "pointSize": 9
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Derniers \u00e9v\u00e9nements \u00b7 r\u00e9ception / m\u00e9tier",
+      "type": "table",
+      "description": "Derniers \u00e9v\u00e9nements \u00b7 r\u00e9ception / m\u00e9tier",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT received,event_type,business_time,part AS partition,position AS offset_kafka,round(latency::numeric,1) AS delai_s FROM monitoring.sc_events ORDER BY received DESC LIMIT 40",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Pics sur cr\u00e9ations \u00b7 heure m\u00e9tier Olist",
+      "type": "table",
+      "description": "Pics sur cr\u00e9ations \u00b7 heure m\u00e9tier Olist",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT window_start,event_count,round(baseline_mean::numeric,2) reference,round(z_score::numeric,2) z_score FROM monitoring.stream_metrics WHERE is_anomaly ORDER BY 1 DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "title": "Actions du flux \u00b7 revue humaine",
+      "type": "table",
+      "description": "Actions du flux \u00b7 revue humaine",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT priority,rule_id,metric_name,metric_value,recommended_action FROM monitoring.sc_ops",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "Supply Chain"
+  ]
+}

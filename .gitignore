@@ -28,6 +28,21 @@ metastore_db/
 derby.log
 
 # Logs
+.build/
+/notions.txt
+/remise_supply_chain.zip
+/artifacts/
+/volumes/
+deliverables/02_rapport/main.pdf
+*.aux
+*.blg
+*.bbl
+*.out
+*.toc
+*.synctex.gz
+~$*
+dashboards/before-ux-*.zip
+docs/report/captures.zip
 *.log
 logs/
 

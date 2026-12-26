@@ -1,0 +1,48 @@
+\thispagestyle{empty}
+{\large\bfseries\color{navy}École Marocaine des Sciences de l’Ingénieur — EMSI\par}
+{\color{sea}Projet académique de cinquième année \hfill 2026–2027\par}
+\vspace{18mm}
+{\color{sea}\rule{32mm}{2.5pt}\par}
+{\fontsize{36}{40}\selectfont\bfseries\color{navy}Supply Chain Decision\\Intelligence Platform\par}
+\vspace{4mm}
+{\Large Conception et réalisation d’une plateforme Big Data décisionnelle pour l’optimisation des performances logistiques\par}
+\vfill
+\includegraphics[width=\linewidth]{figures/architecture_lambda.png}
+\vfill
+{\large\color{sea}\bfseries Réalisé par\par}
+{\Large Ryad Ghazaouni \quad Aya Khalil \quad Malak Lotfi\par}
+\vspace{6mm}
+Encadré par \quad [Nom de l’encadrant à compléter]\par
+Année universitaire \quad 2026–2027
+\clearpage
+{\color{navy}\Huge\bfseries Résumé\par}
+Un responsable logistique qui observe un retard doit pouvoir identifier la population concernée avant de contacter un vendeur. Chez Olist, une commande peut réunir plusieurs articles, vendeurs et paiements. Une jointure directe de ces lignes suffit à fausser le diagnostic. Notre plateforme établit donc d’abord une mesure au niveau de la commande, puis reconstitue les étapes de livraison à partir des dates historiques.
+
+Nous avons traité neuf fichiers avec NiFi et Spark, puis rejoué des événements dans Kafka pour éprouver la reprise. Delta Lake conserve les versions des tables. Les contrôles de qualité précèdent la publication dans PostgreSQL. Superset permet de comparer les destinations tandis que Grafana suit les traitements. Les chiffres présentés décrivent une exécution locale de décembre 2026 sur des achats de 2016 à 2018.
+
+\focus{\textbf{Résultat principal.} Sur 96 470 livraisons évaluables, 6 534 dépassent la date annoncée. Les règles produisent 27 propositions à examiner. La classification manque 509 des 620 retards du test. Nous retenons donc les indicateurs observés pour orienter les investigations.}
+
+\textbf{Mots-clés}\quad logistique, Olist, architecture Lambda, Delta Lake, contrôle qualité, prévision, aide à la décision.
+\begingroup\setlength{\parskip}{1pt}\tableofcontents\endgroup
+\sub{Périmètre de lecture}
+Les figures associent schémas des traitements et extraits de l’instance locale. Les résultats d’intégration portent sur un état antérieur au dernier rejeu. Le chapitre 7 précise les deux populations.
+
+\ch{01}{Que faire des retards de livraison ?}{Problématique et objectifs}
+Le client voit une date promise. Le vendeur prépare un colis, puis un transporteur prend le relais. Lorsqu’une commande arrive tard, le seul écart à la promesse ne suffit pas à attribuer une responsabilité. Un vendeur qui dessert surtout des zones éloignées peut afficher des délais élevés malgré une préparation rapide.
+
+\sub{Une question qui engage la qualité des données}
+Comment relier le retard d’une commande à son contexte géographique et commercial, tout en intégrant des changements de statut susceptibles d’arriver plusieurs fois ? Un export mensuel fige le dernier état connu. Il masque l’ordre d’arrivée des événements et oblige à reconstruire les règles de calcul à chaque rapprochement.
+
+Nous avons fixé deux exigences vérifiables. Un rejeu doit laisser le chiffre des ventes inchangé. Chaque action proposée doit conserver un indicateur, une règle et un périmètre que le responsable peut examiner.
+
+\sub{Six usages pour une revue logistique}
+\tab{lp{100mm}}{\textbf{Fonction} & \textbf{Décision préparée}\\\midrule
+Suivi des livraisons & Comparer la date réelle à la promesse et isoler les annulations.\\
+Évaluation des vendeurs & Examiner les dossiers dont le score repose sur assez d’observations.\\
+Analyse géographique & Comparer villes et trajets en tenant compte des effectifs.\\
+Détection d’anomalies & Vérifier un pic de créations dans l’historique rejoué.\\
+Recommandations & Classer les investigations par priorité et documenter la suite.\\
+Analyse prédictive & Estimer le risque, le délai et la charge à sept jours.}
+\sub{Scénario de décision}
+La revue commence par le taux global. Un filtre sur l’État de São Paulo ramène les 99 441 commandes à 41 746. Le responsable examine ensuite les trajets et la préparation, puis consulte les dossiers prioritaires. Ce changement de périmètre impose de recalculer ensemble les retards et les livraisons évaluables.
+\focus{Nous évaluons la capacité à produire un diagnostic reproductible. Mesurer une baisse des retards exigerait de suivre les interventions et leurs effets dans le temps.}

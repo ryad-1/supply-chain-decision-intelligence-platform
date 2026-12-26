@@ -1,0 +1,32 @@
+\ch{04}{Mesurer le respect de la promesse}{Analyse décisionnelle et intelligence métier}
+Le taux de livraison répond à une question de réalisation. Le taux de retard décrit la ponctualité des livraisons pour lesquelles une comparaison est possible. Les deux mesures ont des dénominateurs différents. La figure~\ref{bi} montre la vue de départ du responsable.
+\fig{bi}{Superset, Logistics Performance. Délai réel, promesse moyenne et taux de retard.}
+\tab{llr}{\textbf{Indicateur} & \textbf{Calcul ou population} & \textbf{Résultat}\\\midrule
+Livraison & 96 478 sur 99 441 commandes & 97,02 \%\\
+Annulation & 625 sur 99 441 commandes & 0,63 \%\\
+Retard & 6 534 sur 96 470 évaluables & 6,77 \%\\
+Délai moyen & De l’achat à la réception & 12,56 jours\\
+Satisfaction & Note moyenne publiée & 4,09 sur 5\\
+Valeur des articles & Somme des prix hors fret & 13 591 643,70 BRL}
+\sub{Huit cas changent le dénominateur}
+Le calcul compare les dates calendaires de réception et de livraison estimée. Une réception le jour promis reste ponctuelle. Huit commandes au statut livré ne permettent pas la comparaison complète. Les traiter comme ponctuelles introduirait une hypothèse que les données ne justifient pas.
+\sub{Comparer des territoires}
+La vue régionale regroupe 4 310 couples État et ville. Les 417 groupes de trajets relient origine et destination. La formule de Haversine estime une distance à vol d’oiseau entre coordonnées postales. Cette approximation ignore le réseau routier et les étapes de transport.
+\focus{Le filtre SP conserve 41 746 commandes et 5 202 955,05 BRL de produits. Cette vérification du filtre donne une base de comparaison locale. Pour prioriser un trajet, il faut encore examiner le volume de livraisons évaluables et le taux de retard.}
+
+\page{04\quad DÉCISION}{Passer du signal à une investigation}
+\sub{Quels vendeurs examiner ?}
+Le score sur 100 accorde 40 \% à la ponctualité, puis 20 \% à chacun des trois autres critères, livraison, satisfaction et préparation. La note moyenne est ramenée à 100. Le barème de préparation retient deux jours comme cible et dix jours comme borne haute. Les seuils de classement sont 50, 70 et 85 points.
+
+Sur 3 095 vendeurs, 1 270 disposent d’au moins dix commandes et de cinq observations pour chacune des mesures requises de ponctualité, d’avis et de préparation. Trois obtiennent moins de 50 points. Le responsable peut examiner leurs délais de préparation et leurs destinations avant toute conclusion.
+\sub{Quand un volume devient-il inhabituel ?}
+La figure~\ref{stream} distingue les messages reçus des créations. Le détecteur compare le nombre de créations d’une heure active aux vingt fenêtres précédentes au maximum. Il exige cinq fenêtres historiques, cinq événements et un écart normalisé d’au moins trois. Le plancher d’écart-type vaut un.
+\fig{stream}{Grafana, suivi du flux. Les 153 créations constituent une partie des 265 événements valides.}
+Deux pics ressortent sur 53 heures actives. Le temps métier du rejeu détermine ces fenêtres. Les heures sans événement et le faible historique limitent l’interprétation statistique.
+\sub{File de revue des décisions}
+\tab{lp{80mm}r}{\textbf{Règle} & \textbf{Critère} & \textbf{Dossiers}\\\midrule
+Vendeur & Score inférieur à 50 et effectif suffisant & 3\\
+Région & Au moins 10 \% de retards sur 100 livraisons ou plus & 10\\
+Trajet & Au moins 12 \% sur 100 livraisons ou plus & 12\\
+Pic horaire & Dépassement du seuil statistique & 2}
+Les 15 priorités hautes regroupent vendeurs, régions et pics. Les 12 trajets restent en priorité moyenne. La règle de croissance de la demande à 20 \% ne produit aucun dossier. Chaque proposition attend une revue humaine. Un taux décrit la situation, un pic motive une vérification et la règle suggère une action.

@@ -1,0 +1,7 @@
+{
+  "regional_late_rate_threshold": 10.0,
+  "minimum_regional_deliveries": 100,
+  "route_late_rate_threshold": 12.0,
+  "minimum_route_deliveries": 100,
+  "demand_growth_threshold_pct": 20.0
+}

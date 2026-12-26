@@ -1,0 +1,46 @@
+\ch{07}{Qu’avons-nous effectivement vérifié ?}{Validation, limites et perspectives}
+Les essais portent sur le fonctionnement de la chaîne. Les volumes Olist servent de références fixes. Un autre jeu de données demanderait de réviser ces assertions. Les résultats détaillés figurent dans le procès-verbal du dépôt.
+\tab{lp{101mm}}{\textbf{Périmètre} & \textbf{Résultat et portée}\\\midrule
+Tests unitaires & 5 sur 5. Tri, collision au rejeu, protection de la configuration, variables ML et contrat de publication.\\
+Intégration Spark & 15 scripts sur 15 lors de la campagne à 255 événements valides et 12 rejets. Relecture Delta, Kafka, GX, JDBC, faits et décisions.\\
+Qualité & Trois violations injectées détectées. Sept attentes satisfaites sur les commandes.\\
+Cohérence financière & 13 591 643,70 BRL en Silver et dans les deux faits.\\
+Réconciliation & 392 856 identifiants, 255 recouvrements, aucun conflit, manquant ou doublon dans la campagne.\\
+Restitution & 122 graphiques Superset et 80 panneaux Grafana contrôlés par requête. Les filtres SP et HIGH ont aussi été testés dans Edge.}
+\sub{Rejeu de bout en bout}
+Les fichiers 226 à 255 ont traversé NiFi et Kafka. Les trente approbations se répartissent sur les trois partitions à raison de 9, 15 et 6. Le suivi par minute les retrouve à 19 h 58 UTC. La version 5 de la réconciliation enrichit trente provenances sans insérer de nouvel événement. Les 153 créations restent stables.
+
+Le relevé suivant compte dix événements supplémentaires. Il serait donc incorrect d’attribuer aux 265 événements la campagne complète exécutée sur 255. Le contrôle de publication confirme treize sorties, sept horizons et 27 propositions sur le nouvel état.
+\sub{Ce qui reste à éprouver}
+Le contrôle d’idempotence couvre les clés et les fichiers identiques. Il ne simule ni perte totale du poste ni restauration sur des volumes vierges. Un test de charge devrait mesurer les temps de traitement par percentile, les retards par partition et la mémoire lors d’un rattrapage.
+\focus{La réussite technique d’un entraînement indique que le calcul a abouti. L’utilité du modèle dépend du coût des décisions qu’il provoquerait.}
+
+\page{SYNTHÈSE}{Conclusion générale}
+\addcontentsline{toc}{section}{Conclusion générale}
+Une commande met en jeu plusieurs acteurs, mais le client reçoit une promesse unique. En conservant la commande comme unité de référence, nous pouvons expliquer le taux de retard de 6,77 \% sans multiplier les ventes lorsqu’un panier contient plusieurs produits. Les vues par destination et par vendeur permettent ensuite de choisir les dossiers à examiner.
+
+Le projet réunit l’ingestion, le calcul distribué exécuté localement, la modélisation dimensionnelle et l’évaluation temporelle. Le résultat le plus utile pour l’exploitation est la possibilité de rejouer un changement de statut et de retrouver sa trace sans créer de nouvelle vente. Le suivi des versions et les contrôles avant publication rendent cette propriété vérifiable.
+\sub{Ce que nous confierions au responsable logistique}
+Le responsable peut consulter les retards, examiner les effectifs et étudier les 27 recommandations. Le classement des vendeurs réserve un traitement distinct aux faibles volumes. Les pics demandent une vérification du calendrier et des flux avant toute mobilisation de personnel.
+
+La classification montre les limites des variables disponibles à l’achat. Une alerte imprécise déplace la charge de travail vers les équipes de contrôle. La régression offre une référence supplémentaire, mais son erreur reste trop grande pour annoncer une date précise. La prévision demande d’abord une série complète.
+\sub{Priorités d’évolution}
+\textbf{Fiabiliser la source.} Intégrer des événements réellement émis par les transporteurs et mesurer séparément la latence de transport et le temps de calcul. Tester une restauration hors machine et l’acheminement des alertes.
+
+\textbf{Réévaluer les modèles.} Enrichir les trajets, valider sur plusieurs origines et fixer un budget de fausses alertes avec les équipes. Conserver un dernier intervalle intact pour la décision de déploiement.
+
+\textbf{Dimensionner sur mesures.} Examiner les plans Spark, les petites partitions et les clés déséquilibrées avant migration vers un cluster. Répliquer le broker et remplacer SQLite pour permettre des reprises indépendantes.
+\focus{Le prochain critère de succès sera la proportion de recommandations effectivement utiles après revue, puis l’évolution des délais sur un périmètre comparable.}
+
+\clearpage\phantomsection\addcontentsline{toc}{section}{Références}
+\begingroup\small
+\nocite{*}\bibliographystyle{unsrt}\bibliography{references}
+\endgroup
+\sub{Sources internes et reproductibilité}
+Les comptages proviennent du fichier \texttt{summary.json} du lot \texttt{20261226T200049734580Z}, des tables PostgreSQL et des mesures MLflow du 26 décembre 2026. Les chemins du dépôt ci-dessous permettent de retrouver les règles et les preuves utilisées.
+\tab{ll}{\textbf{Pièce} & \textbf{Chemin relatif au dépôt}\\\midrule
+Contrats et seuils & \texttt{config/business\_rules/} et \texttt{config/serving/}\\
+Résultats et identifiants ML & \texttt{docs/report/modeles.md}\\
+Campagne d’intégration & \texttt{docs/report/validation.md}\\
+Tableaux et filtres & \texttt{docs/report/atlas.md}\\
+Schémas et captures & \texttt{deliverables/06\_diagrammes/} et \texttt{05\_captures/}}

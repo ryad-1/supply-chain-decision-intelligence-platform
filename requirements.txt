@@ -1,0 +1,4 @@
+# Optional local visual QA and export tooling (Python 3.12).
+PyYAML>=6.0,<7
+websocket-client>=1.8,<2
+# Spark, Great Expectations, MLflow and BI packages live in Docker images.

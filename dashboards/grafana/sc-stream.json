@@ -1,0 +1,976 @@
+{
+  "uid": "sc-stream",
+  "title": "Flux et anomalies",
+  "schemaVersion": 39,
+  "timezone": "utc",
+  "style": "dark",
+  "description": "Olist \u2022 Traitement p\u00e9riodique 15 min. T\u00e9l\u00e9m\u00e9trie 10 min. Horodatages UTC. Les compteurs sont cumulatifs.",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "links": [
+    {
+      "type": "link",
+      "title": "Qualit\u00e9",
+      "url": "/d/sc-health/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Anomalies",
+      "url": "/d/sc-anomaly/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Pipeline",
+      "url": "/d/sc-pipeline/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "MLOps",
+      "url": "/d/sc-mlops/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Op\u00e9rations",
+      "url": "/d/sc-live/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Infrastructure",
+      "url": "/d/sc-infra/supply-chain",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Messages Kafka lus",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT bronze FROM monitoring.quality WHERE dataset='orders_events'",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 Messages Kafka lus"
+    },
+    {
+      "id": 2,
+      "title": "\u00c9v\u00e9nements uniques",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT silver FROM monitoring.quality WHERE dataset='orders_events'",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 \u00c9v\u00e9nements uniques"
+    },
+    {
+      "id": 3,
+      "title": "Commandes cr\u00e9\u00e9es",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT sum(event_count) FROM monitoring.stream_metrics",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 Commandes cr\u00e9\u00e9es"
+    },
+    {
+      "id": 4,
+      "title": "Pics d\u00e9tect\u00e9s",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) FROM monitoring.stream_metrics WHERE is_anomaly",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#35CE9A"
+              },
+              {
+                "value": 1,
+                "color": "#FFA454"
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 Pics d\u00e9tect\u00e9s"
+    },
+    {
+      "id": 5,
+      "title": "Cr\u00e9ations par heure active \u00b7 horloge de rejeu",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT window_start - max(window_start) OVER () + now() AS time,\n             event_count AS \"Commandes\", baseline_mean AS \"Moyenne mobile\" FROM monitoring.stream_metrics ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 Cr\u00e9ations par heure active \u00b7 horloge de rejeu"
+    },
+    {
+      "id": 6,
+      "title": "Anomalies \u00b7 dates Olist (UTC)",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT window_start,event_count,round(z_score::numeric,2) AS z,anomaly_type\n             FROM monitoring.stream_metrics WHERE is_anomaly ORDER BY 1 DESC LIMIT 100",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 Anomalies \u00b7 dates Olist (UTC)"
+    },
+    {
+      "id": 7,
+      "title": "R\u00e9ception Kafka \u00b7 \u00e9v\u00e9nements valid\u00e9s par minute",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT received_at,event_type,events,last_event_time\n             FROM monitoring.event_flow ORDER BY 1 DESC,2 LIMIT 100",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 R\u00e9ception Kafka \u00b7 \u00e9v\u00e9nements valid\u00e9s par minute"
+    },
+    {
+      "id": 8,
+      "title": "Traitements \u00b7 valides et rejets",
+      "type": "stat",
+      "description": "Traitements \u00b7 valides et rejets \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT silver+rejected FROM monitoring.quality WHERE dataset='orders_events'",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "Rejets",
+      "type": "stat",
+      "description": "Rejets \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT rejected FROM monitoring.quality WHERE dataset='orders_events'",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 21,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "\u2014",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#35CE9A"
+              },
+              {
+                "value": 1,
+                "color": "#FFA454"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Dernier lot \u00b7 latence moyenne Kafka \u2192 Silver",
+      "type": "stat",
+      "description": "Dernier lot \u00b7 latence moyenne Kafka \u2192 Silver \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT avg(latency) FROM monitoring.sc_events WHERE part_processed=(SELECT max(part_processed) FROM monitoring.sc_events)",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 21,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Pic de d\u00e9bit \u00b7 \u00e9v\u00e9nements/min",
+      "type": "stat",
+      "description": "Pic de d\u00e9bit \u00b7 \u00e9v\u00e9nements/min \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT max(n) FROM (SELECT sum(events) n FROM monitoring.event_flow GROUP BY received_at) t",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 21,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "title": "Derni\u00e8re r\u00e9ception Kafka \u00b7 UTC",
+      "type": "stat",
+      "description": "Derni\u00e8re r\u00e9ception Kafka \u00b7 UTC \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch FROM (SELECT max(received) FROM monitoring.sc_events))*1000 AS utc",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "title": "Derni\u00e8re publication \u00b7 UTC",
+      "type": "stat",
+      "description": "Derni\u00e8re publication \u00b7 UTC \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch FROM (SELECT max(_published_at) FROM monitoring.stream_metrics))*1000 AS utc",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "title": "D\u00e9bit valid\u00e9 \u00b7 \u00e9v\u00e9nements/min par type",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT received_at AS time,event_type AS metric,events FROM monitoring.event_flow ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "lineWidth": 0,
+            "showPoints": "always",
+            "pointSize": 9
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 15,
+      "title": "Offsets valid\u00e9s \u00b7 prochain offset par partition",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT checked AS time,'P'||part AS metric,position FROM monitoring.sc_offsets ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 16,
+      "title": "R\u00e9partition des \u00e9v\u00e9nements valid\u00e9s",
+      "type": "barchart",
+      "description": "R\u00e9partition des \u00e9v\u00e9nements valid\u00e9s",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT event_type,sum(events) volume FROM monitoring.event_flow GROUP BY 1",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showValue": "auto",
+        "orientation": "auto",
+        "groupWidth": 0.75,
+        "barWidth": 0.88
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 17,
+      "title": "Derniers \u00e9v\u00e9nements \u00b7 r\u00e9ception / m\u00e9tier",
+      "type": "table",
+      "description": "Derniers \u00e9v\u00e9nements \u00b7 r\u00e9ception / m\u00e9tier",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT received,event_type,business_time,part AS partition,position AS offset_kafka,round(latency::numeric,1) AS delai_s FROM monitoring.sc_events ORDER BY received DESC LIMIT 40",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "Supply Chain"
+  ]
+}

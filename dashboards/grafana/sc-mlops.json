@@ -1,0 +1,801 @@
+{
+  "uid": "sc-mlops",
+  "title": "Supply Chain \u2014 MLOps Monitoring Center",
+  "schemaVersion": 39,
+  "timezone": "utc",
+  "style": "dark",
+  "description": "Olist \u2022 Traitement p\u00e9riodique 15 min. T\u00e9l\u00e9m\u00e9trie 10 min. Horodatages UTC. Les compteurs sont cumulatifs.",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "links": [
+    {
+      "type": "link",
+      "title": "Flux",
+      "url": "/d/sc-stream/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Qualit\u00e9",
+      "url": "/d/sc-health/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Anomalies",
+      "url": "/d/sc-anomaly/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Pipeline",
+      "url": "/d/sc-pipeline/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Op\u00e9rations",
+      "url": "/d/sc-live/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Infrastructure",
+      "url": "/d/sc-infra/supply-chain",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Mod\u00e8les enregistr\u00e9s",
+      "type": "stat",
+      "description": "Mod\u00e8les enregistr\u00e9s \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(distinct model) filter(where version is not null) FROM monitoring.sc_runs",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Dernier entra\u00eenement",
+      "type": "stat",
+      "description": "Dernier entra\u00eenement \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch FROM (SELECT max(trained) FROM monitoring.sc_runs))*1000 AS utc",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Versions au registre",
+      "type": "stat",
+      "description": "Versions au registre \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(version) FROM monitoring.sc_runs",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "\u00c9checs MLflow",
+      "type": "stat",
+      "description": "\u00c9checs MLflow \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) filter(where status='FAILED') FROM monitoring.sc_runs",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "\u2014",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#35CE9A"
+              },
+              {
+                "value": 1,
+                "color": "#FF626F"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Derni\u00e8res versions enregistr\u00e9es",
+      "type": "table",
+      "description": "Derni\u00e8res versions enregistr\u00e9es",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT DISTINCT ON(model) model,version,status,trained,round(seconds,1) duree_s,method FROM monitoring.sc_runs WHERE version IS NOT NULL ORDER BY model,version DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "\u00c2ge des pr\u00e9dictions \u00b7 minutes",
+      "type": "table",
+      "description": "\u00c2ge des pr\u00e9dictions \u00b7 minutes",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT source,generated,round(extract(epoch from now()-generated)/60) AS minutes FROM monitoring.sc_publications WHERE source IN ('Dur\u00e9es','Retards','Pr\u00e9visions')",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Retards \u00b7 exactitude et r\u00e9f\u00e9rence",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT trained AS time,accuracy,baseline_accuracy FROM monitoring.sc_runs WHERE model='Delay-Classification' ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Classe positive \u00b7 rappel, pr\u00e9cision, F1",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT trained AS time,recall,precision_score,f1 FROM monitoring.sc_runs WHERE model='Delay-Classification' ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "Discrimination \u00b7 ROC et PR",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT trained AS time,roc_auc,pr_auc FROM monitoring.sc_runs WHERE model='Delay-Classification' ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Dur\u00e9e \u00b7 R\u00b2",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT trained AS time,r2 FROM monitoring.sc_runs WHERE model='Delivery-Regression' ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Dur\u00e9e \u00b7 erreurs en jours",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT trained AS time,mae,rmse,baseline_mae,promise_mae FROM monitoring.sc_runs WHERE model='Delivery-Regression' ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "title": "Demande \u00b7 commandes par jour",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT trained AS time,mae,rmse,baseline_mae,selected_mae FROM monitoring.sc_runs WHERE model='Demand-Forecasting' ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "title": "Historique MLflow \u00b7 scores sur tests historiques",
+      "type": "table",
+      "description": "Historique MLflow \u00b7 scores sur tests historiques",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT model,version,trained,status,seconds,accuracy,f1,roc_auc,mae,rmse,r2,method,run_id FROM monitoring.sc_runs ORDER BY trained DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 24,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "Supply Chain"
+  ]
+}

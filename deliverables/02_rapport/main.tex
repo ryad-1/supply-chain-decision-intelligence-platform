@@ -1,0 +1,35 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,graphicx,xcolor,booktabs,fancyhdr}
+\usepackage[margin=22mm,top=24mm,bottom=24mm,headheight=16pt]{geometry}
+\usepackage{hyperref}
+\setmainfont{Calibri}
+\definecolor{navy}{HTML}{102D49}
+\definecolor{sea}{HTML}{00788E}
+\definecolor{ice}{HTML}{E8F6F8}
+\definecolor{ink}{HTML}{293F52}
+\hypersetup{colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea,pdftitle={Supply Chain Decision Intelligence Platform},pdfauthor={Ryad Ghazaouni, Aya Khalil, Malak Lotfi}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{navy}\bfseries EMSI\quad / \quad Ingénierie des données}
+\fancyhead[R]{\small\color{sea}Supply Chain Decision Intelligence Platform}
+\fancyfoot[L]{\small\color{sea}Projet de cinquième année\quad 2026–2027}
+\fancyfoot[R]{\bfseries\color{navy}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.26}
+\linespread{1.13}
+\newcommand{\page}[2]{\clearpage\phantomsection{\color{sea}\bfseries #1\par}{\fontsize{23}{26}\selectfont\color{navy}\bfseries #2\par}\vspace{2mm}}
+\newcommand{\ch}[3]{\page{CHAPITRE\quad #1}{#2}\addcontentsline{toc}{section}{#1\quad #3}}
+\newcommand{\sub}[1]{\par\smallskip{\large\bfseries\color{sea}#1\par}\nopagebreak}
+\newcommand{\focus}[1]{\par\medskip\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt}{\color{navy}#1}}\endgroup\par}
+\newcommand{\fig}[3][1]{\par\medskip\refstepcounter{figure}\label{#2}\begin{center}\includegraphics[width=#1\linewidth]{figures/#2.png}\par{\small\color{sea}\bfseries Figure \thefigure.\enspace\mdseries #3}\end{center}}
+\newcommand{\tab}[2]{\par\smallskip{\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule #2\\\bottomrule\end{tabular*}}\par\smallskip}
+\renewcommand{\contentsname}{Sommaire}
+\renewcommand{\refname}{Références}
+\begin{document}\color{ink}\raggedright
+\input{chapters/ouverture}
+\input{chapters/architecture}
+\input{chapters/traitements}
+\input{chapters/decision}
+\input{chapters/modeles}
+\input{chapters/pilotage}
+\input{chapters/bilan}
+\end{document}

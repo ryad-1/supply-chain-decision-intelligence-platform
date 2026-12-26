@@ -1,0 +1,152 @@
+
+{
+  "customers": {
+    "not_null": [
+      "customer_id",
+      "customer_unique_id",
+      "customer_zip_code_prefix",
+      "customer_city",
+      "customer_state"
+    ],
+    "unique": ["customer_id"]
+  },
+  "orders": {
+    "not_null": [
+      "order_id",
+      "customer_id",
+      "order_status",
+      "order_purchase_timestamp",
+      "order_estimated_delivery_date"
+    ],
+    "unique": ["order_id"],
+    "in_set": {
+      "order_status": [
+        "created",
+        "approved",
+        "invoiced",
+        "processing",
+        "shipped",
+        "delivered",
+        "unavailable",
+        "canceled"
+      ]
+    }
+  },
+  "order_items": {
+    "not_null": [
+      "order_id",
+      "order_item_id",
+      "product_id",
+      "seller_id",
+      "shipping_limit_date",
+      "price",
+      "freight_value"
+    ],
+    "compound_unique": [
+      "order_id",
+      "order_item_id"
+    ],
+    "between": {
+      "order_item_id": {"min": 1},
+      "price": {"min": 0},
+      "freight_value": {"min": 0}
+    }
+  },
+  "order_payments": {
+    "not_null": [
+      "order_id",
+      "payment_sequential",
+      "payment_type",
+      "payment_installments",
+      "payment_value"
+    ],
+    "compound_unique": [
+      "order_id",
+      "payment_sequential"
+    ],
+    "between": {
+      "payment_sequential": {"min": 1},
+      "payment_installments": {"min": 0},
+      "payment_value": {"min": 0}
+    },
+    "in_set": {
+      "payment_type": [
+        "credit_card",
+        "boleto",
+        "voucher",
+        "debit_card",
+        "not_defined"
+      ]
+    }
+  },
+  "order_reviews": {
+    "not_null": [
+      "review_id",
+      "order_id",
+      "review_score",
+      "review_creation_date",
+      "review_answer_timestamp"
+    ],
+    "compound_unique": [
+      "review_id",
+      "order_id"
+    ],
+    "between": {
+      "review_score": {
+        "min": 1,
+        "max": 5
+      }
+    }
+  },
+  "products": {
+    "not_null": [
+      "product_id",
+      "product_category_name"
+    ],
+    "unique": ["product_id"],
+    "between": {
+      "product_name_lenght": {"min": 0},
+      "product_description_lenght": {"min": 0},
+      "product_photos_qty": {"min": 0},
+      "product_weight_g": {"min": 0},
+      "product_length_cm": {"min": 0},
+      "product_height_cm": {"min": 0},
+      "product_width_cm": {"min": 0}
+    }
+  },
+  "sellers": {
+    "not_null": [
+      "seller_id",
+      "seller_zip_code_prefix",
+      "seller_city",
+      "seller_state"
+    ],
+    "unique": ["seller_id"]
+  },
+  "product_category_translation": {
+    "not_null": [
+      "product_category_name",
+      "product_category_name_english"
+    ],
+    "unique": ["product_category_name"]
+  },
+  "geolocation": {
+    "not_null": [
+      "geolocation_zip_code_prefix",
+      "geolocation_lat",
+      "geolocation_lng",
+      "geolocation_city",
+      "geolocation_state"
+    ],
+    "between": {
+      "geolocation_lat": {
+        "min": -90,
+        "max": 90
+      },
+      "geolocation_lng": {
+        "min": -180,
+        "max": 180
+      }
+    }
+  }
+}

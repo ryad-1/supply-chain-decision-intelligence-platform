@@ -1,0 +1,31 @@
+
+{
+  "orders_events": {
+    "not_null": [
+      "event_id",
+      "event_type",
+      "event_time",
+      "order_id",
+      "order_status",
+      "source",
+      "schema_version"
+    ],
+    "unique": ["event_id"],
+    "in_set": {
+      "source": ["olist"],
+      "schema_version": [1],
+      "event_type": [
+        "ORDER_CREATED",
+        "ORDER_APPROVED",
+        "ORDER_SHIPPED",
+        "ORDER_DELIVERED"
+      ],
+      "order_status": [
+        "created",
+        "approved",
+        "shipped",
+        "delivered"
+      ]
+    }
+  }
+}

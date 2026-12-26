@@ -1,0 +1,15 @@
+{
+  "analytics/logistics_kpis": "analytics.logistics_kpis",
+  "analytics/cube_logistics": "analytics.cube_logistics",
+  "analytics/cube_sales": "analytics.cube_sales",
+  "analytics/seller_scores": "analytics.seller_scores",
+  "analytics/regional_performance": "analytics.regional_performance",
+  "analytics/route_performance": "analytics.route_performance",
+  "analytics/daily_demand": "analytics.daily_demand",
+  "predictions/delay_predictions": "predictions.delay_predictions",
+  "predictions/delivery_predictions": "predictions.delivery_predictions",
+  "predictions/demand_forecasts": "predictions.demand_forecasts",
+  "intelligence/detected_anomalies": "intelligence.detected_anomalies",
+  "intelligence/recommendations": "intelligence.recommendations",
+  "intelligence/stream_metrics": "monitoring.stream_metrics"
+}

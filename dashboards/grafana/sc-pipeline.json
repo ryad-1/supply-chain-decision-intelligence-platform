@@ -1,0 +1,521 @@
+{
+  "uid": "sc-pipeline",
+  "title": "Pipeline Monitoring",
+  "schemaVersion": 39,
+  "timezone": "utc",
+  "style": "dark",
+  "description": "Olist \u2022 Traitement p\u00e9riodique 15 min. T\u00e9l\u00e9m\u00e9trie 10 min. Horodatages UTC. Les compteurs sont cumulatifs.",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "links": [
+    {
+      "type": "link",
+      "title": "Flux",
+      "url": "/d/sc-stream/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Qualit\u00e9",
+      "url": "/d/sc-health/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Anomalies",
+      "url": "/d/sc-anomaly/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "MLOps",
+      "url": "/d/sc-mlops/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Op\u00e9rations",
+      "url": "/d/sc-live/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Infrastructure",
+      "url": "/d/sc-infra/supply-chain",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Ex\u00e9cutions r\u00e9ussies",
+      "type": "stat",
+      "description": "Ex\u00e9cutions r\u00e9ussies \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) filter(where state='success') FROM monitoring.sc_dags",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#35CE9A"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "\u00c9checs",
+      "type": "stat",
+      "description": "\u00c9checs \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) filter(where state='failed') FROM monitoring.sc_dags",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "\u2014",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#35CE9A"
+              },
+              {
+                "value": 1,
+                "color": "#FF626F"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "title": "Dernier succ\u00e8s",
+      "type": "stat",
+      "description": "Dernier succ\u00e8s \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch FROM (SELECT max(end_date) filter(where state='success') FROM monitoring.sc_dags))*1000 AS utc",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 4,
+      "title": "\u00c2ge du flux publi\u00e9",
+      "type": "stat",
+      "description": "\u00c2ge du flux publi\u00e9 \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch from now()-max(_published_at))/60 FROM monitoring.stream_metrics",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "\u00c9tat Airflow au dernier relev\u00e9",
+      "type": "table",
+      "description": "\u00c9tat Airflow au dernier relev\u00e9",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT DISTINCT ON(dag_id) dag_id,state,start_date,end_date,round(seconds) duree_s FROM monitoring.sc_dags ORDER BY dag_id,start_date DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 6,
+      "title": "Publications \u00b7 lignes et fra\u00eecheur",
+      "type": "table",
+      "description": "Publications \u00b7 lignes et fra\u00eecheur",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT source,volume,generated,published,round(extract(epoch FROM now()-published)/60) minutes FROM monitoring.sc_publications ORDER BY published DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Dur\u00e9e des DAG termin\u00e9s \u00b7 secondes",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT start_date AS time,dag_id AS metric,seconds FROM monitoring.sc_dags WHERE end_date IS NOT NULL ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Journal des ex\u00e9cutions",
+      "type": "table",
+      "description": "Journal des ex\u00e9cutions",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT dag_id,state,start_date,end_date,round(seconds) duree_s FROM monitoring.sc_dags ORDER BY 3 DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "Supply Chain"
+  ]
+}

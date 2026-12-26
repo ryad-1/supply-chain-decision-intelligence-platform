@@ -1,0 +1,18 @@
+{
+  "numeric_features": [
+    "item_count",
+    "seller_count",
+    "total_product_value",
+    "total_freight_value",
+    "estimated_delivery_days",
+    "purchase_month",
+    "purchase_day_of_week",
+    "purchase_hour",
+    "is_weekend"
+  ],
+  "categorical_features": [
+    "customer_state"
+  ],
+  "classification_target": "is_late",
+  "regression_target": "delivery_days"
+}

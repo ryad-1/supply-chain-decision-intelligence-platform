@@ -1,0 +1,868 @@
+{
+  "uid": "sc-health",
+  "title": "Qualit\u00e9 et publication",
+  "schemaVersion": 39,
+  "timezone": "utc",
+  "style": "dark",
+  "description": "Olist \u2022 Traitement p\u00e9riodique 15 min. T\u00e9l\u00e9m\u00e9trie 10 min. Horodatages UTC. Les compteurs sont cumulatifs.",
+  "time": {
+    "from": "now-14d",
+    "to": "now"
+  },
+  "refresh": "1m",
+  "links": [
+    {
+      "type": "link",
+      "title": "Flux",
+      "url": "/d/sc-stream/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Anomalies",
+      "url": "/d/sc-anomaly/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Pipeline",
+      "url": "/d/sc-pipeline/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "MLOps",
+      "url": "/d/sc-mlops/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Op\u00e9rations",
+      "url": "/d/sc-live/supply-chain",
+      "targetBlank": false
+    },
+    {
+      "type": "link",
+      "title": "Infrastructure",
+      "url": "/d/sc-infra/supply-chain",
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "\u00c2ge de publication",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch FROM now()-max(_published_at))/60 AS minutes FROM monitoring.stream_metrics",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 45,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 \u00c2ge de publication"
+    },
+    {
+      "id": 2,
+      "title": "Tables en \u00e9chec GX",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) AS failures FROM monitoring.quality WHERE NOT passed",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 1,
+                "color": "red"
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 Tables en \u00e9chec GX"
+    },
+    {
+      "id": 3,
+      "title": "En quarantaine",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT sum(rejected) FROM monitoring.quality",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#35CE9A"
+              },
+              {
+                "value": 1,
+                "color": "#FFA454"
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 En quarantaine"
+    },
+    {
+      "id": 4,
+      "title": "Connexions PostgreSQL",
+      "type": "stat",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT numbackends FROM pg_stat_database WHERE datname=current_database()",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 Connexions PostgreSQL"
+    },
+    {
+      "id": 5,
+      "title": "Bilan Bronze \u2192 Silver \u00b7 dernier succ\u00e8s publi\u00e9",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT * FROM monitoring.quality ORDER BY rejected DESC,dataset",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 12
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Instantan\u00e9 publi\u00e9 \u00b7 Bilan Bronze \u2192 Silver \u00b7 dernier succ\u00e8s publi\u00e9"
+    },
+    {
+      "id": 6,
+      "title": "Lignes Bronze",
+      "type": "stat",
+      "description": "Lignes Bronze \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT sum(bronze) FROM monitoring.quality",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "Valides Silver",
+      "type": "stat",
+      "description": "Valides Silver \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT sum(silver) FROM monitoring.quality",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#35CE9A"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 8,
+      "title": "Doublons isol\u00e9s",
+      "type": "stat",
+      "description": "Doublons isol\u00e9s \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT sum(duplicates) FROM monitoring.quality",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#FFA454"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 9,
+      "title": "Conformit\u00e9 hors doublons",
+      "type": "stat",
+      "description": "Conformit\u00e9 hors doublons \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT 100.0*sum(silver)/nullif(sum(bronze-duplicates),0) FROM monitoring.quality",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 18,
+        "y": 16,
+        "w": 6,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#35CE9A"
+          },
+          "noValue": "\u2014",
+          "decimals": 2
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 10,
+      "title": "Dernier rapport GX r\u00e9ussi",
+      "type": "stat",
+      "description": "Dernier rapport GX r\u00e9ussi \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT extract(epoch FROM (SELECT max(t) FROM (SELECT checked t FROM monitoring.sc_gx GROUP BY checked,dataset HAVING bool_and(passed)) ok))*1000 AS utc",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 8,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dateTimeAsIso",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 11,
+      "title": "Attentes GX \u00e9valu\u00e9es",
+      "type": "stat",
+      "description": "Attentes GX \u00e9valu\u00e9es \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) FROM monitoring.sc_gx",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 20,
+        "w": 8,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#37C6EF"
+          },
+          "noValue": "\u2014",
+          "decimals": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 12,
+      "title": "Attentes en \u00e9chec",
+      "type": "stat",
+      "description": "Attentes en \u00e9chec \u00b7 derni\u00e8re collecte disponible, UTC",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT count(*) filter(where not passed) FROM monitoring.sc_gx",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 16,
+        "y": 20,
+        "w": 8,
+        "h": 4
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "thresholds"
+          },
+          "noValue": "\u2014",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#35CE9A"
+              },
+              {
+                "value": 1,
+                "color": "#FFA454"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 13,
+      "title": "Contr\u00f4les GX \u00b7 rapports finaux",
+      "type": "timeseries",
+      "description": "Heure UTC \u00b7 la plage du dashboard d\u00e9termine la fen\u00eatre visible.",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT checked AS time,count(*) AS total,count(*) filter(where not passed) AS echecs FROM monitoring.sc_gx GROUP BY 1 ORDER BY 1",
+          "rawQuery": true,
+          "format": "time_series"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 14,
+            "lineWidth": 2,
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 14,
+      "title": "Bilan des r\u00e8gles \u00b7 rapports finaux",
+      "type": "table",
+      "description": "Bilan des r\u00e8gles \u00b7 rapports finaux",
+      "datasource": {
+        "type": "postgres",
+        "uid": "scpg"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "scpg"
+          },
+          "rawSql": "SELECT replace(rule,'expect_','') regle,count(*) tests,count(*) filter(where not passed) echecs,sum(errors) erreurs FROM monitoring.sc_gx GROUP BY 1 ORDER BY 3 DESC,2 DESC",
+          "rawQuery": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "noValue": "\u2014"
+        },
+        "overrides": []
+      }
+    }
+  ],
+  "tags": [
+    "Supply Chain"
+  ]
+}

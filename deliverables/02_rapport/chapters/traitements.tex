@@ -1,0 +1,55 @@
+\ch{03}{Neuf fichiers, plusieurs unités de mesure}{Données et réalisation des pipelines}
+Le jeu public brésilien d’Olist \cite{r1} rassemble des commandes passées sur plusieurs places de marché de 2016 à 2018. Nous utilisons les neuf CSV extraits localement. Le tableau reprend les comptages du rapport de qualité batch produit le 26 décembre. Les noms abrégés correspondent aux entités du catalogue.
+\tab{lrrl}{\textbf{Source} & \textbf{Bronze} & \textbf{Silver} & \textbf{Unité}\\\midrule
+Commandes & 99 441 & 99 441 & Commande\\
+Clients & 99 441 & 99 441 & Clé client de commande\\
+Articles & 112 650 & 112 650 & Position dans le panier\\
+Paiements & 103 886 & 103 886 & Séquence de règlement\\
+Avis & 99 224 & 99 224 & Avis enregistré\\
+Produits & 32 951 & 32 951 & Référence catalogue\\
+Vendeurs & 3 095 & 3 095 & Vendeur\\
+Traductions & 71 & 71 & Catégorie de produit\\
+Géolocalisation & 1 000 163 & 738 332 & Observation postale\\\midrule
+\textbf{Total} & \textbf{1 550 922} & \textbf{1 289 091} & Lignes physiques}
+\sub{Éviter les multiplications de lignes}
+La clé \textit{order\_id} rattache règlements, avis et articles à la commande. Chaque article référence son produit et son vendeur. La clé \textit{customer\_id} rattache la commande à sa destination. Le nombre de lignes clients n’indique donc pas le nombre de personnes distinctes.
+
+Prenons un panier de deux articles réglé en deux fois. Une jointure brute par commande produit quatre lignes. En additionnant leurs prix, on double la valeur du panier. Les faits commandes consolident les mesures à leur propre grain avant la comparaison. Les ventes par catégorie restent au niveau article.
+\sub{Un écart expliqué ligne par ligne}
+Le nettoyage retire 261 831 doublons exacts de géolocalisation. Plusieurs coordonnées différentes peuvent partager un préfixe postal. Supprimer toutes les répétitions de ce préfixe détruirait une partie de l’information géographique.
+\focus{Le bilan batch est équilibré. Les 1 289 091 lignes conservées et les 261 831 doublons expliquent les 1 550 922 entrées. Aucune ligne batch ne rejoint la quarantaine.}
+
+\page{03\quad INGESTION}{Du fichier historique au message Kafka}
+NiFi \cite{r10} mémorise les fichiers déjà listés. Le groupe batch lit les CSV avec FetchFile et les dépose sans écrasement dans le répertoire d’arrivée. Spark compare l’empreinte SHA-256 du fichier à celles de la table Bronze. Une modification sous le même nom crée une nouvelle version à contrôler.
+\sub{Produire des transitions reproductibles}
+Le producteur trie les dates de statut disponibles, puis départage les égalités par statut et commande. Il écrit chaque JSON dans un fichier temporaire avant renommage. NiFi extrait les attributs, vérifie le routage et publie avec la clé de commande. La figure~\ref{nifi} permet de repérer les sorties d’erreur.
+\fig[.58]{nifi}{Groupe streaming NiFi. Les branches d’échec convergent vers le journal d’erreurs.}
+\sub{Lire les positions}
+Le topic \textit{orders.events} possède trois partitions et une réplique \cite{r9}. La figure~\ref{kafka} donne les bornes disponibles. Les dernières positions sont exclusives. Les différences 13, 19 et 8 donnent 40 messages retenus sur le broker, pour 277 positions déjà persistées en Bronze.
+\fig[.57]{kafka}{Sorties Kafka CLI dans Edge. La rétention décale la borne basse.}
+
+\page{03\quad QUALITÉ}{Des contrôles qui permettent la reprise}
+\sub{Préserver les données avant correction}
+Structured Streaming lit les positions disponibles par micro-lots, avec un plafond de 5 000 messages par déclenchement. Au premier démarrage, la lecture part de la première position conservée. Les checkpoints guident les reprises suivantes. La perte d’une position attendue interrompt la lecture. Une réinitialisation aveugle risquerait de masquer un trou dans l’historique.
+
+En batch, les schémas Silver fixent les conversions de dates et de nombres. Les contrôles distinguent doublons exacts, contradictions de clés et lignes invalides. Great Expectations teste les colonnes avant publication \cite{r11}. Un échec final bloque la suite.
+\sub{Distinguer les rejets et les données valides}
+Le flux contrôle la version du schéma, la provenance, les identifiants, le statut et le temps métier. Les événements valides fusionnent par identifiant. La quarantaine utilise la combinaison topic, partition et offset afin de conserver la trace d’un JSON illisible. La figure~\ref{gx} montre les attentes du micro-lot 3.
+\fig[.8]{gx}{Extrait du JSON GX affiché dans Edge. Les douze attentes finales du lot ont réussi.}
+\focus{\textbf{277 positions cumulées.} Les 265 événements Olist valides et les 12 rejets historiques de test rendent compte de toutes les positions. Le succès des contrôles sur les données retenues reste compatible avec l’existence de rejets en amont.}
+
+\page{03\quad MODÉLISATION}{Des faits Gold aux vues PostgreSQL}
+La figure~\ref{modele_dimensionnel} relie les dimensions aux agrégats. Les deux faits partagent la commande. Les dates et les destinations permettent aussi de regrouper les articles. Le rapprochement des préfixes postaux donne une estimation de distance indépendante des montants.
+\fig{modele_dimensionnel}{Chemins analytiques principaux du modèle Gold. Les lignes indiquent le grain des faits.}
+\sub{Deux cubes pour deux questions}
+Spark SQL calcule les combinaisons de dimensions avec CUBE. Le niveau de regroupement distingue les totaux des détails. Le cube logistique regroupe année, mois et État client. Le cube des ventes ajoute la catégorie en anglais. Additionner tous les niveaux compterait plusieurs fois les mêmes achats.
+\tab{lrp{77mm}}{\textbf{Sortie Gold} & \textbf{Lignes} & \textbf{Contrôle utile}\\\midrule
+Fait commandes & 99 441 & Unicité de la clé de commande\\
+Fait articles & 112 650 & Somme des prix hors fret\\
+Cube logistique & 1 030 & Total global et jours de livraison\\
+Cube ventes & 27 915 & Concordance du montant global\\
+Événements unifiés & 392 856 & Identifiants distincts lors du test de rejeu}
+\sub{Publier un ensemble cohérent}
+Le script de publication écrit les treize sorties Gold dans des tables intermédiaires JDBC et compare leurs effectifs. La transaction PostgreSQL \cite{r14} actualise les objets de destination en préservant les droits. Le suivi par minute provient de Silver. Les résultats qualité alimentent le schéma de supervision.
+
+Une erreur pendant la transaction entraîne un rollback. Le lecteur conserve alors la publication antérieure. Cette propriété couvre la bascule SQL. Un échec entre deux écritures Delta exige en plus de vérifier les versions sources avant la reprise.

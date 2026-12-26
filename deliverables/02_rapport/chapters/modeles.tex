@@ -1,0 +1,58 @@
+\ch{05}{Ce que le modèle sait à l’achat}{Machine Learning et résultats expérimentaux}
+Nous posons trois questions à des instants différents. Lors de l’achat, peut-on prévoir un dépassement de la promesse et la durée jusqu’à réception ? À la clôture d’une journée, combien de commandes faut-il anticiper pour la semaine suivante ? La figure~\ref{pipeline_ml} distingue les jeux de test qui répondent à ces questions.
+\fig{pipeline_ml}{Évaluation chronologique des commandes et de la demande journalière.}
+\sub{Construire les variables sans regarder la livraison}
+Les dix entrées de livraison couvrent le nombre d’articles et de vendeurs, les prix et le fret cumulés, le délai annoncé, le mois, le jour de semaine, l’heure, le week-end et l’État client. La date réelle sert à calculer les cibles et à vérifier leur disponibilité. L’assembleur ne la reçoit pas.
+
+Deux quantiles temporels approximatifs, 70 et 85 \%, délimitent apprentissage, validation et test. Une livraison d’apprentissage ou de validation doit être connue avant la coupure suivante. Les indexeurs et les encodeurs apprennent leurs catégories sur l’entraînement. Les deux forêts MLlib utilisent 40 arbres de profondeur maximale six \cite{r4}.
+\sub{Ce que mesure le protocole}
+Les deux tests de livraison portent sur 14 557 commandes évaluables. Les annulations et les livraisons incomplètes échappent à cette évaluation. En exploitation, ces dossiers existent dès l’achat. Le protocole ne mesure donc pas le risque de non-livraison.
+\focus{Un contrôle des colonnes écarte les fuites directes connues. Pour reproduire les conditions réelles, il faudrait aussi conserver la version du panier et de la promesse exactement disponibles au moment de chaque décision.}
+
+\page{05\quad CLASSIFICATION}{111 retards détectés sur 620}
+La cible vaut un quand la réception dépasse le jour promis. Le modèle pondère les classes et choisit sur la validation le seuil qui maximise le F1. Au seuil retenu de 0,5, la figure~\ref{ml} permet de rapprocher l’exactitude des indicateurs spécifiques aux retards.
+\fig{ml}{Superset, Machine Learning Performance. Mesures de classification arrondies par l’interface.}
+\tab{lrrr}{\textbf{Observation} & \textbf{Prédit ponctuel} & \textbf{Prédit tardif} & \textbf{Total}\\\midrule
+Ponctuelle & 11 709 & 2 228 & 13 937\\
+Tardive & 509 & 111 & 620\\\midrule
+Ensemble & 12 218 & 2 339 & 14 557}
+\tab{lrl}{\textbf{Mesure} & \textbf{Forêt} & \textbf{Repère}\\\midrule
+Exactitude & 81,20 \% & 95,74 \% en prédisant toujours ponctuel\\
+Précision & 4,75 \% & Prévalence de 4,26 \%\\
+Rappel & 17,90 \% & 0 \% pour la classe majoritaire seule\\
+F1 & 0,0750 & 0 pour la classe majoritaire seule\\
+Aire ROC & 0,4773 & 0,5 pour un classement aléatoire\\
+Aire précision-rappel & 0,0423 & Prévalence de 0,0426}
+\sub{Coût de la file d’alertes}
+Sur 2 339 alertes, seules 111 correspondent à un retard. Une équipe traiterait environ vingt fausses alertes pour un cas utile et manquerait 509 retards. Le déséquilibre des classes explique l’exactitude élevée de la règle majoritaire. La faible séparation des scores mérite aussi une analyse par période.
+\focus{Nous écartons le déclenchement automatique. Un prochain essai pourrait intégrer la distance disponible à l’achat et des historiques vendeurs calculés strictement avant chaque commande. Un nouveau test temporel devra mesurer le coût des erreurs.}
+
+\page{05\quad RÉGRESSION}{Une erreur moyenne de 4,47 jours}
+La régression estime le temps écoulé de l’achat à la réception. Nous la comparons à deux règles accessibles au moment de décider, utiliser la durée moyenne d’apprentissage ou reprendre le délai annoncé. La figure~\ref{erreurs} mesure l’écart absolu en jours. Une barre plus courte correspond à une meilleure estimation.
+\fig[.83]{erreurs}{Erreur absolue moyenne sur les mêmes 14 557 livraisons de test.}
+\tab{lrrr}{\textbf{Estimateur} & \textbf{MAE en jours} & \textbf{RMSE en jours} & \textbf{R²}\\\midrule
+Forêt aléatoire & 4,47 & 5,76 & −0,113\\
+Moyenne d’apprentissage & 6,38 & 7,40 & −0,838\\
+Délai annoncé & 10,76 & — & —}
+Les tirets indiquent les mesures non reprises pour la promesse. La MAE baisse de 1,91 jour par rapport à la moyenne d’apprentissage. La RMSE de 5,76 jours accorde davantage de poids aux écarts importants. Une erreur moyenne de plusieurs jours reste élevée pour fixer une date précise au client.
+
+\sub{Pourquoi le coefficient reste négatif}
+Le R² compare les erreurs quadratiques à la dispersion autour de la moyenne du test. Cette moyenne ne devient connue qu’après observation des livraisons. La forêt peut donc améliorer la référence historique tout en obtenant un R² négatif. L’écart entre les périodes justifie un contrôle de stabilité des délais.
+\focus{La promesse inclut potentiellement une marge commerciale. Sa MAE supérieure fournit un repère opérationnel. Pour expliquer les erreurs, il faudrait examiner les résidus par trajet, par longueur de promesse et par période de forte activité.}
+
+\page{05\quad PRÉVISION}{Une semaine presque sans commandes}
+La série quotidienne comporte 774 lignes. La forêt utilise 40 arbres de profondeur cinq, les valeurs à 1, 7 et 14 jours, deux moyennes passées sur 7 et 14 jours, le mois et le jour de semaine. Elle réinjecte ses sorties aux horizons suivants. La référence saisonnière reprend le même jour de la semaine précédente \cite{r5}.
+\tab{lrr}{\textbf{Origine ou période} & \textbf{MAE forêt} & \textbf{MAE saisonnière}\\\midrule
+15 juillet 2018 & 98,57 & 96,71\\
+12 août 2018 & 33,14 & 30,14\\
+Validation du 3 au 9 octobre & 4,43 & 0,29\\
+Test du 10 au 16 octobre & 0,14 & 0,29\\
+RMSE du test, commandes par jour & 0,38 & 0,53}
+Le choix repose sur la validation. La méthode saisonnière gagne sur cette semaine et reste publiée même si la forêt obtient la meilleure erreur sur le test. Les deux origines estivales montrent des erreurs nettement supérieures.
+\sub{Prévision publiée à la clôture du 16 octobre 2018}
+\tab{lrrrrrrr}{Jour d’octobre & 17 & 18 & 19 & 20 & 21 & 22 & 23\\\midrule
+Commandes prévues & 0 & 0 & 0 & 0 & 0 & 0 & 1}
+Le dernier jour disponible, potentiellement incomplet, est exclu de l’ajustement. Le fichier contient 6 512 achats en août, 16 en septembre et 4 en octobre. Interpréter ces zéros comme une baisse réelle de la charge pourrait conduire à réduire les équipes sur la seule base d’une fin de collecte.
+\sub{Retrouver les expériences}
+MLflow \cite{r7} relie paramètres, mesures et versions enregistrées. Les préfixes des trois exécutions sont \texttt{9d14a8d2}, \texttt{0efb071f} et \texttt{19a0ad32}. La figure~\ref{mlflow} illustre la lecture des mesures brutes de classification.
+\fig[.75]{mlflow}{MLflow, mesures du classifieur. Le registre reste expérimental.}

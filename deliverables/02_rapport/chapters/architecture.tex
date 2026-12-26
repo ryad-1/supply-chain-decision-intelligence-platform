@@ -1,0 +1,20 @@
+\ch{02}{Deux voies pour une même commande}{Architecture et choix technologiques}
+L’historique fournit les articles, le fret et les paiements. Un changement de statut indique seulement qu’une étape a eu lieu. L’architecture Lambda \cite{r2} permet de recalculer les montants sur une base complète et de suivre les arrivées entre deux calculs. La figure~\ref{architecture_globale} montre comment ces usages partagent le stockage et la restitution.
+\fig{architecture_globale}{Circuits de calcul, de suivi expérimental et de lecture sur l’instance locale.}
+\sub{Séparer les charges de travail}
+Docker Compose regroupe les services par profil \cite{r15}. NiFi prend en charge les fichiers et les erreurs de routage. Kafka découple le producteur et Spark. Les traitements PySpark utilisent la même représentation des dates et des clés pour les deux voies. Spark SQL agrège les faits et MLlib prépare les modèles sur le même moteur.
+
+La couche de service PostgreSQL évite de lancer une session Spark à chaque filtre. Superset interroge des vues métier. Grafana surveille les volumes et les erreurs. Airflow ordonne les travaux coûteux et MLflow conserve les mesures par exécution.
+\sub{Un compromis de déploiement}
+Avec environ 8 Go disponibles pour Docker, deux tâches Spark simultanées risquent de saturer la mémoire. Le mode local à deux threads et l’exécution séquentielle facilitent la démonstration. Le coût est visible lors du recalcul complet, qui retarde aussi la collecte des mesures de supervision.
+
+\page{02\quad ARCHITECTURE}{Rejouer sans compter deux fois}
+La figure~\ref{architecture_lambda} distingue le temps d’achat, conservé dans l’événement, et l’arrivée dans le système. Le batch reconstruit les statuts depuis les dates Olist. Le producteur Python génère les mêmes transitions sous forme de fichiers JSON. Une commande approuvée après sa création peut ainsi donner deux événements légitimes.
+\fig{architecture_lambda}{Deux voies de calcul convergent vers une clé événementielle commune.}
+\sub{La frontière de la réconciliation}
+La fusion sur \textit{event\_id} enregistre deux indicateurs de présence, \textit{seen\_in\_batch} et \textit{seen\_in\_stream}. Une nouvelle provenance enrichit la ligne. Une contradiction rejoint la quarantaine pour examen. Une commande connue uniquement par son statut attend ses articles dans le batch avant de contribuer aux ventes.
+
+\sub{Trois états du lakehouse}
+La figure~\ref{architecture_medallion} suit deux populations différentes. La couche Bronze conserve le contenu reçu et sa provenance. Silver rend les types et les clés exploitables. Gold change la granularité pour répondre à une question métier.
+\fig{architecture_medallion}{Volumes cumulés au dernier relevé. La dernière colonne change d’unité.}
+Delta Lake associe fichiers et journal de transactions \cite{r3,r8}. Un correctif de parsing peut repartir de Bronze même après expiration des messages Kafka. Chaque table possède son propre historique. Pour une lecture cohérente de plusieurs tables, nous ajoutons une transaction lors de la publication SQL.
